@@ -549,6 +549,9 @@ pub fn swap(
 use crate::Deposit;
 
 pub enum DepositContext<'info> {
+    #[cfg(feature = "breeze-deposit")]
+    Breeze(crate::breeze::BreezeDepositAccounts<'info>),
+
     #[cfg(feature = "kamino-deposit")]
     Kamino(crate::kamino::KaminoDepositAccounts<'info>),
 
@@ -561,6 +564,11 @@ impl<'info> Deposit<'info> for DepositContext<'info> {
 
     fn deposit_signed(ctx: &Self::Accounts, amount: u64, signer_seeds: &[Signer]) -> ProgramResult {
         match ctx {
+            #[cfg(feature = "breeze-deposit")]
+            DepositContext::Breeze(accounts) => {
+                crate::breeze::Breeze::deposit_signed(accounts, amount, signer_seeds)
+            }
+
             #[cfg(feature = "kamino-deposit")]
             DepositContext::Kamino(accounts) => {
                 crate::kamino::Kamino::deposit_signed(accounts, amount, signer_seeds)
@@ -585,6 +593,15 @@ pub fn try_from_deposit_context<'info>(
     accounts: &'info [AccountView],
 ) -> Result<DepositContext<'info>, ProgramError> {
     let detector_account = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+
+    #[cfg(feature = "breeze-deposit")]
+    if address_eq(
+        detector_account.address(),
+        &crate::breeze::BREEZE_PROGRAM_ID,
+    ) {
+        let ctx = crate::breeze::BreezeDepositAccounts::try_from(accounts)?;
+        return Ok(DepositContext::Breeze(ctx));
+    }
 
     #[cfg(feature = "kamino-deposit")]
     if address_eq(
