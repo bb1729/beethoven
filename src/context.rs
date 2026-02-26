@@ -554,6 +554,9 @@ pub enum DepositContext<'info> {
 
     #[cfg(feature = "jupiter-deposit")]
     Jupiter(crate::jupiter::JupiterEarnDepositAccounts<'info>),
+
+    #[cfg(feature = "marginfi-deposit")]
+    Marginfi(crate::marginfi::MarginfiDepositAccounts<'info>),
 }
 
 impl<'info> Deposit<'info> for DepositContext<'info> {
@@ -569,6 +572,11 @@ impl<'info> Deposit<'info> for DepositContext<'info> {
             #[cfg(feature = "jupiter-deposit")]
             DepositContext::Jupiter(accounts) => {
                 crate::jupiter::JupiterEarn::deposit_signed(accounts, amount, signer_seeds)
+            }
+
+            #[cfg(feature = "marginfi-deposit")]
+            DepositContext::Marginfi(accounts) => {
+                crate::marginfi::Marginfi::deposit_signed(accounts, amount, signer_seeds)
             }
 
             #[allow(unreachable_patterns)]
@@ -602,6 +610,15 @@ pub fn try_from_deposit_context<'info>(
     ) {
         let ctx = crate::jupiter::JupiterEarnDepositAccounts::try_from(accounts)?;
         return Ok(DepositContext::Jupiter(ctx));
+    }
+
+    #[cfg(feature = "marginfi-deposit")]
+    if address_eq(
+        detector_account.address(),
+        &crate::marginfi::MARGINFI_PROGRAM_ID,
+    ) {
+        let ctx = crate::marginfi::MarginfiDepositAccounts::try_from(accounts)?;
+        return Ok(DepositContext::Marginfi(ctx));
     }
 
     Err(ProgramError::InvalidAccountData)
