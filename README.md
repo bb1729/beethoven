@@ -86,7 +86,7 @@ Protocols are opt-in, not opt-out. When new protocols are added to Beethoven:
 
 ```toml
 # You audit and explicitly enable each protocol
-beethoven = { features = ["kamino", "jupiter"] }  # Only these two
+beethoven = { features = ["kamino", "jupiter", "marginfi"] }  # Only these three
 ```
 
 Your program will never route to protocols you haven't reviewed.
@@ -149,7 +149,7 @@ pub fn deposit_anywhere(ctx: Context<Deposit>, amount: u64) -> Result<()> {
 Enable only the protocols you have audited:
 
 ```toml
-beethoven = { version = "0.1", features = ["kamino", "jupiter"] }
+beethoven = { version = "0.1", features = ["kamino", "jupiter", "marginfi"] }
 ```
 
 ## Local development
@@ -250,7 +250,7 @@ For review expectations and checklists, see `CONTRIBUTING.md`.
 
 ## Supported actions
 
-- `deposit` / `deposit_signed` - Kamino, Jupiter
+- `deposit` / `deposit_signed` - Kamino, Jupiter, Marginfi
 
 More actions (withdraw, borrow, repay) coming when needed.
 
